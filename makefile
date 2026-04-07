@@ -6,4 +6,4 @@ config:
     python3 -m pip install pandas
 
 run:
-	python3 app.py
+	python3 src/app.py
