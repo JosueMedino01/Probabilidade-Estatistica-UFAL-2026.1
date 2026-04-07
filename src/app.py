@@ -22,8 +22,16 @@ def get_frequency_table(dataFrame, col_name):
     ]
     return freq_col_table
 
+def get_median(data_frame, col):
+    return data_frame[col].median()
+
+def get_mode(data_frame, col):
+    return data_frame[col].mode()[0]
+
 def app():
     data_frame = read('tic_domicilios_2025_individuos_base_de_microdados_v1.0.csv')
+    
+    # Frequency
     ## Region
     print('\nRegion Frequency Table')
     freq_region_col_table = get_frequency_table(data_frame, 'AREA')
@@ -41,5 +49,20 @@ def app():
     freq_social_class_table =  get_frequency_table(data_frame, 'CLASSE_2015')
     print(freq_social_class_table)
     print('\nSocial Class Legend\n1 = A\n2 = B\n3 = C\n4 = DE')
+
+    # Dispersion Metrics 
+    ## Median
+    print('Region Median', get_median(data_frame, 'AREA'))
+    print('Used Internet Median', get_median(data_frame, 'C1'))
+    print('Social Class Median', get_median(data_frame, 'CLASSE_2015'))
+
+    ## Mode
+    print('Region Moda', get_mode(data_frame, 'AREA'))
+    print('Used Internet Moda', get_mode(data_frame, 'C1'))
+    print('Social Class Moda', get_mode(data_frame, 'CLASSE_2015'))
+
+    ## Mean
+    ### N/A
+    
 
 app()
