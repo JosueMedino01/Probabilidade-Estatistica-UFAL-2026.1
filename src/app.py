@@ -1,7 +1,8 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 
 def read(path):
-    dataset = pd.read_csv(path, sep=';')
+    dataset = pd.read_csv(path, sep=',')
     dataset.columns = dataset.columns.str.strip()
     dataFrame = pd.DataFrame(dataset)
     return dataFrame
@@ -22,6 +23,9 @@ def get_frequency_table(dataFrame, col_name):
     ]
     return freq_col_table
 
+def get_mean(data_frame, col):
+    return data_frame[col].mean()
+
 def get_median(data_frame, col):
     return data_frame[col].median()
 
@@ -29,40 +33,79 @@ def get_mode(data_frame, col):
     return data_frame[col].mode()[0]
 
 def app():
-    data_frame = read('tic_domicilios_2025_individuos_base_de_microdados_v1.0.csv')
+    data_frame = read('Smartphone_Usage_And_Addiction_Analysis_7500_Rows.csv')
     
-    # Frequency
-    ## Region
-    print('\nRegion Frequency Table')
-    freq_region_col_table = get_frequency_table(data_frame, 'AREA')
-    print(freq_region_col_table)
-    print('\nRegion Legend\n1 = Urbana\n2 = Rural')
+    # print(data_frame)
+    # Qualitity Frequency Stress Level
+    print('\nFrequency Stress Level')
+    freq_stress_level_table = get_frequency_table(data_frame, 'stress_level')
+    print(freq_stress_level_table)
 
-    ## Used Internet
-    print('\nUsed Internet Frequency Table')
-    freq_used_internet_col_table = get_frequency_table(data_frame, 'C1')
-    print(freq_used_internet_col_table)
-    print('\nUsed Internet Legend\n0 = Nao\n1 = Sim\n97= Nao sabe\n98 = Nao respondeu')
+    # Continuous Frequency Daily Screen Time Hours
+    daily_screen_time_hours_col = data_frame['daily_screen_time_hours']
 
-    ## Social Class 
-    print('\nSocial Class Frequency Table')
-    freq_social_class_table =  get_frequency_table(data_frame, 'CLASSE_2015')
-    print(freq_social_class_table)
-    print('\nSocial Class Legend\n1 = A\n2 = B\n3 = C\n4 = DE')
+    bins = pd.cut(daily_screen_time_hours_col, bins=5)
 
-    # Dispersion Metrics 
-    ## Median
-    print('Region Median', get_median(data_frame, 'AREA'))
-    print('Used Internet Median', get_median(data_frame, 'C1'))
-    print('Social Class Median', get_median(data_frame, 'CLASSE_2015'))
+    ni = bins.value_counts().sort_index()
+    fi = bins.value_counts(normalize=True).sort_index()
 
-    ## Mode
-    print('Region Moda', get_mode(data_frame, 'AREA'))
-    print('Used Internet Moda', get_mode(data_frame, 'C1'))
-    print('Social Class Moda', get_mode(data_frame, 'CLASSE_2015'))
+    daily_screen_time_hours_table = pd.DataFrame({
+        'Ni': ni,
+        'Fi': fi,
+        '100Fi': fi * 100
+    })
 
-    ## Mean
-    ### N/A
+    daily_screen_time_hours_table.loc['Total'] = [
+        daily_screen_time_hours_table['Ni'].sum(),
+        daily_screen_time_hours_table['Fi'].sum(),
+        daily_screen_time_hours_table['100Fi'].sum()
+    ]
+
+    print(daily_screen_time_hours_table)
+
+    # Metrics
+    print('Dispertion metrics')
+    daily_screen_time_hours_mean = get_mean(data_frame, 'daily_screen_time_hours')
+    print('daily_screen_time_hours_mean', daily_screen_time_hours_mean)
+
+    daily_screen_time_hours_median= get_median(data_frame, 'daily_screen_time_hours')
+    print('daily_screen_time_hours_median', daily_screen_time_hours_median)
+
+    daily_screen_time_hours_mode= get_mode(data_frame, 'daily_screen_time_hours')
+    print('daily_screen_time_hours_mode', daily_screen_time_hours_mode)
+
     
+    # Bar Chart
+    stress_level_col = data_frame['addiction_level']
+    ni_chart = stress_level_col.value_counts()
+    ni_chart.plot(kind='bar')
+    plt.title('Addicition Bar Chart')
+    plt.xlabel('Addicition Level')
+    plt.ylabel('Frequency')
 
+    plt.xticks(rotation=0)
+    plt.show()
+
+    # Pie Chart
+    stress_level_col = data_frame['stress_level']
+
+    ni = stress_level_col.value_counts()
+    ni.plot(kind='pie', autopct='%1.1f%%')
+    plt.title('Stress Level Pie Chart')
+    plt.xlabel('Stress Levels')
+    plt.ylabel('Frequency')
+
+    plt.xticks(rotation=0)
+    plt.show()
+
+    # Histogram
+    data_frame['daily_screen_time_hours'].plot(kind='hist', bins=10)
+
+    plt.title('Daily Screen - Histogram Chart ')
+    plt.xlabel('Hours per day')
+    plt.ylabel('Frequency')
+
+    plt.show()
+
+    
 app()
